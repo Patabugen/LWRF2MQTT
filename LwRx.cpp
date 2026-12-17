@@ -3,6 +3,8 @@
 // LightwaveRF 434MHz receiver interface for Arduino
 // 
 // Author: Bob Tidey (robert@tideys.net)
+//
+// Source: https://github.com/roberttidey/LightwaveRF/blob/master/Arduino%20Libraries/LwRx/LwRx.cpp
 
 #include "LwRx.h"
 
