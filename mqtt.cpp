@@ -1,0 +1,69 @@
+#include "config.h"
+
+#include <PubSubClient.h>
+
+#include "wifi.h"
+#include "mqtt.h"
+
+static PubSubClient mqttClient(wifiClient);
+static unsigned long lastMqttAttempt = 0;
+
+void mqttSetup()
+{
+  mqttClient.setServer(mqttServer, mqttPort);
+  connectMqtt();
+}
+
+void mqttLoop()
+{
+  mqttClient.loop();
+}
+
+void mqttPublish(const char *payload)
+{
+  mqttClient.publish(mqtt_topic, payload);
+}
+
+// Single connect path for boot and reconnect, so the last will always registers
+bool connectMqtt()
+{
+  // Resolve first so a bad/mDNS hostname is reported distinctly from a refused connection
+  IPAddress broker;
+  if (!WiFi.hostByName(mqttServer, broker))
+  {
+    Serial.print("MQTT server did not resolve: ");
+    Serial.println(mqttServer);
+    return false;
+  }
+
+  Serial.print("MQTT connecting to ");
+  Serial.println(broker);
+
+  if (!mqttClient.connect(mqtt_id, mqtt_user, mqtt_password, mqtt_lwt_topic, 1, true, "offline", true))
+  {
+    Serial.print("MQTT connect failed, state = ");
+    Serial.println(mqttClient.state());
+    return false;
+  }
+
+  mqttClient.publish(mqtt_lwt_topic, "online", true);
+  Serial.println("MQTT connected");
+  return true;
+}
+
+bool mqttEnsureConnected()
+{
+  // Check MQTT is connected, and retry if not
+  if (!mqttClient.connected())
+  {
+    // Retry connecting every 5 seconds
+    if (millis() - lastMqttAttempt >= 5000)
+    {
+      lastMqttAttempt = millis();
+      // If we didn't have MQTT we can't broadcast, so connect and try-again next loop
+      connectMqtt();
+    }
+    return false;
+  }
+  return true;
+}
