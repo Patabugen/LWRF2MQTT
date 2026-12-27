@@ -1,3 +1,6 @@
+// If the APP should be in "debug" mode - output more info but at the expense of speed 
+#define APP_DEBUG 1
+
 // Wi-Fi credentials
 const char *SSID = "<your_ssid>";
 const char *PWD = "<your_wifi_password>";
