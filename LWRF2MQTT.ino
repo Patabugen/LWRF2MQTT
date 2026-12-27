@@ -20,10 +20,13 @@ void setup()
 
   Serial.println("LWRF2MQTT Starting...");
 
+  // WiFi must be up before anything else is set up (RF, MQTT) - nothing
+  // downstream works without it.
+  connectToWiFi();
+  while (!wifiEnsureConnected()) {}
+
   // Setup the Lightwave Reciever
   lwrx_setup(RX_PIN);
-
-  connectToWiFi();
 
   // Setup the MQTT
   mqttSetup();
