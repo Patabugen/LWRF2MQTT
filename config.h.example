@@ -1,20 +1,22 @@
-// Setup Wifi Credentials
-const char *SSID = "<your_ssid>";
-const char *PWD = "<Your_wifi_password>";
+// If the APP should be in "debug" mode - output more info but at the expense of speed 
+#define APP_DEBUG 1
 
-// Setup MQTT Parameters
-const char *mqttServer = "192.168.55.54";
-const unsigned int mqttPort = 1883;
-const char* mqtt_user = "";
-const char* mqtt_password = "";
+// Wi-Fi credentials
+static const char *SSID = "<your_ssid>";
+static const char *PWD = "<your_wifi_password>";
 
-const char* mqtt_id = "dev" ;                 // This is the MQTT Client ID
-const char* mqtt_topic = "home/433toMQTT";    // This is the topic published by this app
-const char* OTApwd = "admin";                 // Password for Arduino OTA updates
-const char* mqtt_lwt_topic = "home/lwrf2mqtt/status";  // Last Will topic (status online/offline)
+// Device hostname on the network
+static const char *hostname = "lwrf2mqtt";
 
-// Define 433 RF Receiver Pin 
+// MQTT broker
+static const char *mqttServer = "homeassistant.local";
+static const unsigned int mqttPort = 1883;
+static const char *mqtt_user = "";
+static const char *mqtt_password = "";
 
-#define RX_PIN D3
+static const char *mqtt_id = "lwrf2mqtt";                    // MQTT client ID (must be unique on the broker)
+static const char *mqtt_topic = "home/lwrf2mqtt/device";     // Topic received LWRF codes are published to
+static const char *mqtt_lwt_topic = "home/lwrf2mqtt/status"; // Last Will / status topic (online/offline)
 
-
+// 433MHz receiver data pin (ESP32 GPIO number)
+#define RX_PIN 4

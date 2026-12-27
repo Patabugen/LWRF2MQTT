@@ -1,0 +1,19 @@
+#include "config.h"
+
+#include "serial_manager.h"
+
+void connectSerial()
+{
+  // Start listening
+  Serial.begin(115200);
+
+  #if APP_DEBUG
+    // Wait for the Serial to connect, so we don't lose debug messages in Arduino IDE
+    // if they're sent before the serial connects (basically our startup messages)
+    unsigned long serialStart = millis();
+    while (!Serial && millis() - serialStart < 5000)
+    {
+      delay(10);
+    }
+  #endif
+}

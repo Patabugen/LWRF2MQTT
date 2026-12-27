@@ -3,6 +3,8 @@
 // LightwaveRF 434MHz receiver for Arduino
 // 
 // Author: Bob Tidey (robert@tideys.net)
+// Source: https://github.com/roberttidey/LightwaveRF/blob/master/Arduino%20Libraries/LwRx/LwRx.h
+// 
 //Choose environment to compile for. Only one should be defined
 //For SparkCore the SparkIntervalTimer Library code needs to be present
 //For Due the DueTimer library code needs to be present
