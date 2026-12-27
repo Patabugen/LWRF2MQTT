@@ -6,8 +6,6 @@
 
 #include "config.h"
 
-#include <ESPmDNS.h>
-
 #include "wifi_manager.h"
 #include "mqtt_manager.h"
 #include "serial_manager.h"
@@ -27,12 +25,6 @@ void setup()
 
   connectToWiFi();
 
-  // If we have a hostname instead of an IP, check we can do mDNS
-  if (!MDNS.begin(hostname))
-  {
-    Serial.println("mDNS start failed - try using an IP for the MQTT server instead of a hostname");
-  }
-
   // Setup the MQTT
   mqttSetup();
 
@@ -44,7 +36,12 @@ void loop()
 {
   // Abort without WiFi - we have nowhere to send incoming messages to.
   if (!wifiEnsureConnected())
+  {
+    // Drop RF messages received while offline rather than publishing them stale later
+    if (lwrx_message())
+      lwrx_getmessage(message, messageLen);
     return;
+  }
 
   // Abort without MQTT for the same reason.
   if (!mqttEnsureConnected())

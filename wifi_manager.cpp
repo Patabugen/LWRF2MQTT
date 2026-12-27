@@ -1,5 +1,7 @@
 #include "config.h"
 
+#include <ESPmDNS.h>
+
 #include "wifi_manager.h"
 
 WiFiClient wifiClient;
@@ -10,55 +12,40 @@ void connectToWiFi()
   Serial.print("WiFi connecting to ");
   Serial.println(SSID);
 
+  // Station mode: join an existing Wi-Fi network as a client (not broadcast our own AP)
+  WiFi.mode(WIFI_STA);
   // Set hostname before begin so DHCP registers it
   WiFi.setHostname(hostname);
   WiFi.begin(SSID, PWD);
-
-  // When we started trying to connect
-  unsigned long wifiStart = millis();
-
-  // Wait until we not connected, or the 15 second timeout finishes
-  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 15000)
-  {
-    delay(5000);
-    
-    Serial.print("x");
-    Serial.print(" status=");
-    Serial.println(wifiStatusText(WiFi.status()));
-    Serial.println(WiFi.status());
-  }
-
-  // If we are still not connected, show some errors
-  if (WiFi.status() != WL_CONNECTED)
-  {
-    Serial.println();
-    Serial.println("WiFi connect timed out, continuing for diagnostics");
-    return;
-  }
-
-  Serial.println();
-  Serial.print("WiFi hostname: ");
-  Serial.println(hostname);
-  Serial.print("IP address: ");
-  Serial.println(WiFi.localIP());
+  lastWiFiAttempt = millis();
 }
 
 bool wifiEnsureConnected()
 {
-  // Check the WiFi is connected, and reconnect if not
-  if (WiFi.status() != WL_CONNECTED)
+  wl_status_t status = WiFi.status();
+  if (status == WL_CONNECTED)
   {
-    // Only retry every 5 seconds
-    if (millis() - lastWiFiAttempt > 5000)
+    static bool mdnsStarted = false;
+    if (!mdnsStarted)
     {
-      lastWiFiAttempt = millis();
-      Serial.println("WiFi lost, reconnecting ...");
-      WiFi.reconnect();
+      mdnsStarted = true;
+      if (!MDNS.begin(hostname))
+        Serial.println("mDNS start failed - try using an IP for the MQTT server instead of a hostname");
     }
-    delay(1000);
-    return false;
+    return true;
   }
-  return true;
+
+  // Don't call reconnect every 5s - it aborts a slow association/DHCP
+  if (millis() - lastWiFiAttempt > 30000)
+  {
+    lastWiFiAttempt = millis();
+    Serial.print("WiFi not connected: ");
+    Serial.println(wifiStatusText(status));
+    WiFi.reconnect();
+  }
+  // Yield so the loop doesn't busy-spin and trip the ESP32 task watchdog
+  delay(1000);
+  return false;
 }
 
 const char *wifiStatusText(wl_status_t status)

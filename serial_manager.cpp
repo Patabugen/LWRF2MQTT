@@ -11,7 +11,6 @@ void connectSerial()
     // Wait for the Serial to connect, so we don't lose debug messages in Arduino IDE
     // if they're sent before the serial connects (basically our startup messages)
     unsigned long serialStart = millis();
-    // TODO: Skip this if we're not in debug mode? (so live devices don't need to wait)
     while (!Serial && millis() - serialStart < 5000)
     {
       delay(10);

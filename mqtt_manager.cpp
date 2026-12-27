@@ -11,7 +11,6 @@ static unsigned long lastMqttAttempt = 0;
 void mqttSetup()
 {
   mqttClient.setServer(mqttServer, mqttPort);
-  connectMqtt();
 }
 
 void mqttLoop()
@@ -56,9 +55,11 @@ bool mqttEnsureConnected()
   // Check MQTT is connected, and retry if not
   if (!mqttClient.connected())
   {
-    // Retry connecting every 5 seconds
-    if (millis() - lastMqttAttempt >= 5000)
+    static bool firstAttempt = true;
+    // Try immediately on first call, then retry every 5 seconds
+    if (firstAttempt || millis() - lastMqttAttempt >= 5000)
     {
+      firstAttempt = false;
       lastMqttAttempt = millis();
       // If we didn't have MQTT we can't broadcast, so connect and try-again next loop
       connectMqtt();
