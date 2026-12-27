@@ -23,6 +23,25 @@ void mqttPublish(const char *payload)
   mqttClient.publish(mqtt_topic, payload);
 }
 
+// PubSubClient state codes (PubSubClient.h) mapped to the likely cause
+static const char *mqttStateText(int state)
+{
+  switch (state)
+  {
+    case MQTT_CONNECTION_TIMEOUT:      return "connection timeout - broker did not answer, check the port";
+    case MQTT_CONNECTION_LOST:         return "network connection lost";
+    case MQTT_CONNECT_FAILED:          return "connect failed - could not open TCP, wrong IP/port or broker down";
+    case MQTT_DISCONNECTED:            return "disconnected";
+    case MQTT_CONNECTED:               return "connected";
+    case MQTT_CONNECT_BAD_PROTOCOL:    return "bad protocol - broker does not accept MQTT 3.1.1 on this port";
+    case MQTT_CONNECT_BAD_CLIENT_ID:   return "bad client id - rejected by the broker (empty or disallowed)";
+    case MQTT_CONNECT_UNAVAILABLE:     return "server unavailable - broker refusing connections for now";
+    case MQTT_CONNECT_BAD_CREDENTIALS: return "bad username or password - check mqtt_user/mqtt_password in config.h";
+    case MQTT_CONNECT_UNAUTHORIZED:    return "not authorized - broker requires credentials (check mqtt_user/mqtt_password in config.h)";
+    default:                           return "unknown";
+  }
+}
+
 // Single connect path for boot and reconnect, so the last will always registers
 bool connectMqtt()
 {
@@ -40,8 +59,10 @@ bool connectMqtt()
 
   if (!mqttClient.connect(mqtt_id, mqtt_user, mqtt_password, mqtt_lwt_topic, 1, true, "offline", true))
   {
-    Serial.print("MQTT connect failed, state = ");
-    Serial.println(mqttClient.state());
+    Serial.print("MQTT connect failed, state ");
+    Serial.print(mqttClient.state());
+    Serial.print(": ");
+    Serial.println(mqttStateText(mqttClient.state()));
     return false;
   }
 
@@ -70,3 +91,4 @@ bool mqttEnsureConnected()
   }
   return true;
 }
+
