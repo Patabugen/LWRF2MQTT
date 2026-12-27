@@ -1,6 +1,6 @@
 #include "config.h"
 
-#include "serial.h"
+#include "serial_manager.h"
 
 void connectSerial()
 {
@@ -12,7 +12,7 @@ void connectSerial()
     // if they're sent before the serial connects (basically our startup messages)
     unsigned long serialStart = millis();
     // TODO: Skip this if we're not in debug mode? (so live devices don't need to wait)
-    while (!Serial.available() && millis() - serialStart < 5000)
+    while (!Serial && millis() - serialStart < 5000)
     {
       delay(10);
     }

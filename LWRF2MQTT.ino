@@ -8,9 +8,9 @@
 
 #include <ESPmDNS.h>
 
-#include "wifi.h"
-#include "mqtt.h"
-#include "serial.h"
+#include "wifi_manager.h"
+#include "mqtt_manager.h"
+#include "serial_manager.h"
 #include "LwRx.h"
 
 const byte messageLen = 10;
@@ -42,9 +42,11 @@ void setup()
 
 void loop()
 {
+  // Abort without WiFi - we have nowhere to send incoming messages to.
   if (!wifiEnsureConnected())
     return;
 
+  // Abort without MQTT for the same reason.
   if (!mqttEnsureConnected())
     return;
 

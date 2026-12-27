@@ -2,8 +2,8 @@
 
 #include <PubSubClient.h>
 
-#include "wifi.h"
-#include "mqtt.h"
+#include "wifi_manager.h"
+#include "mqtt_manager.h"
 
 static PubSubClient mqttClient(wifiClient);
 static unsigned long lastMqttAttempt = 0;
@@ -63,6 +63,8 @@ bool mqttEnsureConnected()
       // If we didn't have MQTT we can't broadcast, so connect and try-again next loop
       connectMqtt();
     }
+    // Yield so the loop doesn't busy-spin and trip the ESP32 task watchdog
+    delay(1000);
     return false;
   }
   return true;

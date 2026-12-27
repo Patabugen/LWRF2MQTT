@@ -1,6 +1,6 @@
 #include "config.h"
 
-#include "wifi.h"
+#include "wifi_manager.h"
 
 WiFiClient wifiClient;
 static unsigned long lastWiFiAttempt = 0;
