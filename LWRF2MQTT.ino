@@ -29,10 +29,26 @@ void connectToWiFi()
   WiFi.setHostname(hostname);
   WiFi.begin(SSID, PWD);
 
-  while (WiFi.status() != WL_CONNECTED)
+  // When we started trying to connect
+  unsigned long wifiStart = millis();
+
+  // Wait until we not connected, or the 15 second timeout finishes
+  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 15000)
   {
-    delay(500);
-    Serial.print(".");
+    delay(5000);
+    
+    Serial.print("x");
+    Serial.print(" status=");
+    Serial.println(wifiStatusText(WiFi.status()));
+    Serial.println(WiFi.status());
+  }
+
+  // If we are still not connected, show some errors
+  if (WiFi.status() != WL_CONNECTED)
+  {
+    Serial.println();
+    Serial.println("WiFi connect timed out, continuing for diagnostics");
+    return;
   }
 
   Serial.println();
@@ -159,5 +175,21 @@ void loop()
     Serial.print("Received: ");
     Serial.println(payload);
     mqttClient.publish(mqtt_topic, payload);
+  }
+}
+
+const char *wifiStatusText(wl_status_t status)
+{
+  switch (status)
+  {
+    case WL_IDLE_STATUS:      return "idle";
+    case WL_NO_SSID_AVAIL:    return "no SSID available";
+    case WL_SCAN_COMPLETED:   return "scan completed";
+    case WL_CONNECTED:        return "connected";
+    case WL_CONNECT_FAILED:   return "connect failed";
+    case WL_CONNECTION_LOST:  return "connection lost";
+    case WL_DISCONNECTED:     return "disconnected";
+    case WL_NO_SHIELD:        return "no shield";
+    default:                  return "unknown";
   }
 }
